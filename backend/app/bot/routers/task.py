@@ -1,8 +1,11 @@
+import asyncio
+import io
 import uuid
 
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.types import BufferedInputFile, CallbackQuery, Message
+from PIL import Image, UnidentifiedImageError
 
 from app.bot.callbacks import TaskCb
 from app.bot.presenters.task import (
@@ -12,12 +15,16 @@ from app.bot.presenters.task import (
 )
 from app.bot.routers.week import is_child
 from app.bot.states import SubmitFlow
+from app.libs.imaging.photos import compress_photo
 from app.services.actor import Actor
 from app.services.media_service import MediaService
 from app.services.planning.child_view_service import ChildViewService
 from app.services.redis_service import RedisService
 
 FILE_ID_PREFIX = "bot:fileid:"
+# Bot API limits of sendPhoto
+PHOTO_MAX_BYTES = 10 * 1024 * 1024
+PHOTO_MAX_SIDES_SUM = 10000
 
 router = Router(name="task")
 router.message.filter(is_child)
@@ -114,7 +121,18 @@ async def _send_picture(
     if cached:
         await message.answer_photo(cached)
         return
-    content = await media.read(actor, key)
+    content = await asyncio.to_thread(_fit_photo, await media.read(actor, key))
     sent = await message.answer_photo(BufferedInputFile(content, filename="task.png"))
     if sent.photo:
         await redis.set_value(FILE_ID_PREFIX + key, sent.photo[-1].file_id)
+
+
+def _fit_photo(content: bytes) -> bytes:
+    try:
+        with Image.open(io.BytesIO(content)) as image:
+            sides = sum(image.size)
+    except UnidentifiedImageError:
+        return content
+    if len(content) <= PHOTO_MAX_BYTES and sides <= PHOTO_MAX_SIDES_SUM:
+        return content
+    return compress_photo(content)

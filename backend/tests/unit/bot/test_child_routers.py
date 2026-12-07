@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from aiogram.types import CallbackQuery, Message
+from PIL import Image
 
 from app.bot import texts
 from app.bot.callbacks import ReviewCb, SubmitCb, TaskCb, WeekCb
@@ -372,3 +373,22 @@ async def test_album_photos_are_all_kept_and_answered_once() -> None:
     assert len(store.data["files"]) == 4
     lone.answer.assert_awaited_once()
 
+
+async def test_open_task_shrinks_a_picture_telegram_would_refuse() -> None:
+    """Telegram takes no photo whose width plus height exceeds 10000."""
+    buffer = io.BytesIO()
+    Image.new("RGB", (8000, 6000), "white").save(buffer, format="JPEG")
+    child_view = MagicMock()
+    child_view.task = AsyncMock(return_value=_task())
+    media = MagicMock()
+    media.read = AsyncMock(return_value=buffer.getvalue())
+    redis = MagicMock()
+    redis.get_value = AsyncMock(return_value=None)
+    redis.set_value = AsyncMock()
+    query = _query()
+    await task.open_task(
+        query, TaskCb(action="open", id=AID.hex), ACTOR, child_view, media, redis
+    )
+    sent = query.message.answer_photo.await_args.args[0]
+    with Image.open(io.BytesIO(sent.data)) as image:
+        assert sum(image.size) <= 10000
