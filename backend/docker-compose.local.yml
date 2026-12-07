@@ -1,0 +1,92 @@
+# Local stack for podman:  podman compose -f docker-compose.local.yml up --build
+# Every setting lives in .env (env_file); this file defines no variables.
+# The data paths are ${...} taken from .env, which compose reads by itself.
+# Migrations are manual: podman compose -f docker-compose.local.yml exec api alembic upgrade head
+
+services:
+  api: &main_app
+    build:
+      context: .
+      target: dev
+      dockerfile: ./Dockerfile
+    image: gamayun:${GAMAYUN_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: true
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Plain uvicorn with --reload (the image's gunicorn CMD cannot reload).
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      # :z relabels the bind mount for SELinux (Fedora + rootless podman).
+      # Local files (GAMAYUN_STORAGE_PATH=./var/files) land in ./var/files
+      # on the host and are shared by api, worker and bot.
+      - .:/app/src/:z
+
+  taskiq-worker:
+    <<: *main_app
+    ports: []
+    labels: []
+    command:
+      - taskiq
+      - worker
+      - app.tasks.broker:broker
+      - app.tasks.content
+      - app.tasks.checking
+      - app.tasks.planning
+      - app.tasks.notify
+      - app.tasks.maintenance
+      # Each running task may hold a DB connection; keep this below the pool.
+      - --max-async-tasks
+      - "8"
+      - --reload
+
+  taskiq-scheduler:
+    <<: *main_app
+    ports: []
+    labels: []
+    # Run exactly one instance, or scheduled jobs fire multiple times.
+    command:
+      - taskiq
+      - scheduler
+      - app.tasks.scheduler:scheduler
+
+  bot:
+    <<: *main_app
+    ports: []
+    labels: []
+    command: python -m app.bot
+
+  db:
+    image: pgvector/pgvector:pg18
+    hostname: gamayun-db
+    env_file:
+      - path: .env
+        required: true
+    volumes:
+      - ${GAMAYUN_DB_DATA_PATH}:/var/lib/postgresql:z
+    restart: unless-stopped
+    healthcheck:
+      test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  redis:
+    image: redis:8.4.0
+    hostname: gamayun-redis
+    restart: unless-stopped
+    volumes:
+      - ${GAMAYUN_REDIS_DATA_PATH}:/data:z
+    healthcheck:
+      test: redis-cli ping
+      interval: 1s
+      timeout: 3s
+      retries: 50
+      start_period: 3s

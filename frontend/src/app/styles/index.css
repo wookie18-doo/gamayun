@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/onest";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/marck-script/cyrillic-400.css";
+@import "./tokens.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-script: "Marck Script", cursive;
+  --radius: 0.625rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--subtle);
+  --color-secondary-foreground: var(--ink-2);
+  --color-muted: var(--subtle);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--accent-fg);
+  --color-destructive: var(--bad);
+  --color-border: var(--border);
+  --color-input: var(--field-border);
+  --color-ring: var(--accent-line);
+
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-subtle: var(--subtle);
+  --color-strong-border: var(--strong-border);
+  --color-on-ink: var(--on-ink);
+  --color-accent-solid-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-fg: var(--warn-fg);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-fg: var(--ok-fg);
+  --color-ok-line: var(--ok-line);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-fg: var(--bad-fg);
+  --color-bad: var(--bad);
+  --color-carried: var(--carried);
+  --color-subject-math: var(--accent);
+  --color-subject-math-soft: var(--accent-soft);
+  --color-subject-spelling: var(--violet);
+  --color-subject-spelling-soft: var(--violet-soft);
+  --color-subject-copybook: var(--teal);
+  --color-subject-copybook-soft: var(--teal-soft);
+  --color-subject-retelling: var(--pink);
+  --color-subject-retelling-soft: var(--pink-soft);
+  --color-subject-drawing: var(--orange);
+  --color-subject-drawing-soft: var(--orange-soft);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  select,
+  option {
+    @apply bg-card text-foreground;
+  }
+}

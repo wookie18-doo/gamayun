@@ -1,0 +1,109 @@
+# Server stack for Ubuntu + Docker, behind Caddy running on the host.
+#   docker compose --env-file server.env up -d --build
+# --env-file is needed for the data paths below: compose reads ${...} from it.
+# Every setting lives in server.env (env_file); this file defines no variables.
+# Migrations are manual: docker compose exec api alembic upgrade head
+# Only the API (8000) and the bot webhook (8080) are published, and only on
+# 127.0.0.1, so the sole way in from outside is Caddy (see deploy/Caddyfile.example).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  api: &main_app
+    build:
+      context: .
+      target: prod
+      dockerfile: ./Dockerfile
+    image: gamayun:latest
+    restart: always
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: server.env
+        required: true
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Caddy reaches the published port, so trust its forwarded headers: the
+    # port is bound to 127.0.0.1 and nothing else can connect to it.
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --proxy-headers
+      - --forwarded-allow-ips
+      - "*"
+    logging: *logging
+
+  taskiq-worker:
+    <<: *main_app
+    ports: []
+    command:
+      - taskiq
+      - worker
+      - app.tasks.broker:broker
+      - app.tasks.content
+      - app.tasks.checking
+      - app.tasks.planning
+      - app.tasks.notify
+      - app.tasks.maintenance
+      # Each running task may hold a DB connection; keep this below the pool.
+      - --max-async-tasks
+      - "8"
+
+  taskiq-scheduler:
+    <<: *main_app
+    ports: []
+    # Run exactly one instance, or scheduled jobs fire multiple times.
+    command:
+      - taskiq
+      - scheduler
+      - app.tasks.scheduler:scheduler
+
+  bot:
+    <<: *main_app
+    # Webhook server of the bot; Caddy forwards /tg/* here.
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: python -m app.bot
+
+  db:
+    image: pgvector/pgvector:pg18
+    hostname: gamayun-db
+    env_file:
+      - path: server.env
+        required: true
+    volumes:
+      - ${GAMAYUN_DB_DATA_PATH}:/var/lib/postgresql
+    restart: always
+    healthcheck:
+      test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    logging: *logging
+
+  redis:
+    image: redis:8.4.0
+    hostname: gamayun-redis
+    # Append-only file keeps the queue and FSM state across restarts.
+    command: redis-server --appendonly yes
+    volumes:
+      - ${GAMAYUN_REDIS_DATA_PATH}:/data
+    restart: always
+    healthcheck:
+      test: redis-cli ping
+      interval: 5s
+      timeout: 3s
+      retries: 50
+      start_period: 3s
+    logging: *logging

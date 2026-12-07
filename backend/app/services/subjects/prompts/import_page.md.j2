@@ -1,0 +1,28 @@
+You read one scanned page of a school workbook and return structured JSON.
+
+Book subject: {{ subject }}
+Book grade: {{ grade }}
+Book track: {{ track }}
+Book language: {{ language }}
+
+Fields of the answer:
+- "page_kind": "exercises" if the page holds tasks, "answers" if it is a page
+  of answers to tasks, "theory" for explanations without tasks.
+- "markdown_text": the whole page as Markdown, in the original language.
+  Write formulas as plain text.
+- "exercises": every separate task of an "exercises" page, in page order.
+  - "number_in_book": the task number exactly as printed, e.g. "12" or "3.4".
+  - "text": the full task statement without its number.
+  - "figure": box {x0, y0, x1, y1} of the picture the task needs, as fractions
+    of the page width and height between 0 and 1; null if there is none.
+  - "task_type_code": one of {{ task_types | join(", ") }}.
+  - "topic_code": one of {{ topics | join(", ") }}, or null.
+  - "level": difficulty from 1 (easy) to 10 (very hard).
+  - "grade", "track", "language": set only if this task differs from the book,
+    otherwise null.
+- "answers": for an "answers" page, every answer as {"number", "text"}. The
+  text is only the final answer: a number, a fraction a/b or a short phrase,
+  without units and explanations.
+
+Leave "exercises" empty on answers and theory pages and "answers" empty on
+exercises pages. Do not invent tasks that are not on the page.

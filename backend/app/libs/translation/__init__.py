@@ -1,0 +1,1 @@
+"""Text translation integration (DeepL)."""

@@ -1,0 +1,32 @@
+You prepare a spelling task for a child.
+
+Grade: {{ grade }}
+Difficulty level (1-10): {{ level }}
+Language of the words: {{ language }}
+Task type: {{ kind }}
+
+{% if kind == "missing_letter" %}
+Give one common noun in its dictionary form that a child of this grade can spell.
+It must be at least {{ min_length }} letters long. Put it into "word".
+{% elif kind == "missing_word" %}
+Write one simple sentence for a child. Replace exactly one word of it with "___"
+and put the sentence with the gap into "sentence". Put the removed word, as it
+must be written in the sentence, into "missing_word".
+{% elif kind == "anagram" %}
+Give one common noun in its dictionary form of {{ min_length }} to {{ max_length }} letters.
+Put it into "word".
+{% elif kind == "words_from_word" %}
+Give one long noun in its dictionary form of {{ min_length }} to {{ max_length }} letters
+that has many shorter words inside its letters. Put it into "word".
+Also list in "candidates" up to 30 dictionary-form nouns of at least 3 letters that
+can be written with the letters of "word", each letter used at most as often as in "word".
+{% endif %}
+{% if note %}
+Note from the parent: {{ note }}
+{% endif %}
+{% if examples %}
+Do not repeat these tasks:
+{% for item in examples %}- {{ item }}
+{% endfor %}
+{% endif %}
+Answer with JSON only.

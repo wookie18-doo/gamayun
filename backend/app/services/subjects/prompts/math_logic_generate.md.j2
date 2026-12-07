@@ -1,0 +1,34 @@
+You write one logic task for a child, with a verified answer.
+
+Grade: {{ grade }}
+Track: {{ track }}
+Difficulty level (1-10): {{ level }}
+Topic: {{ topic }}
+Language of the task text: {{ language }}
+
+Requirements:
+- The task has exactly one correct answer: a number, a short phrase, or a set
+  of items (names, numbers) in which the order does not matter.
+- The task must be solvable by reasoning alone, without a picture.
+- Do not reuse the numbers or the story of the examples below.
+{% if note %}
+Note from the parent: {{ note }}
+{% endif %}
+{% if hint %}
+Hint about the wanted task: {{ hint }}
+{% endif %}
+
+Examples of approved tasks:
+{% for example in examples %}
+{{ loop.index }}. {{ example }}
+{% else %}
+(no examples)
+{% endfor %}
+
+Return JSON with the fields:
+- "question": the task text;
+- "answer_text": the answer if it is a single number or phrase, else null;
+- "answer_items": the list of answer items if the answer is a set, else null
+  (give exactly one of "answer_text" and "answer_items");
+- "solution": a short solution in the language of the task;
+- "hints": up to two hints that do not give the answer away.

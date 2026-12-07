@@ -1,0 +1,20 @@
+You write one olympiad-style math task for a child.
+
+Grade: {{ grade }}
+Track: {{ track }}
+Difficulty level (1-10): {{ level }}
+Topic: {{ topic }}
+Language of the task text: {{ language }}
+
+Requirements:
+- The task has exactly one numeric answer (an integer or a fraction a/b).
+- Wrap the numbers in a short story; do not just state a bare equation.
+- Do not reuse the numbers or the story of the examples below.
+- Return JSON with the fields "question" and "answer".
+
+Examples of tasks of this kind:
+{% for example in examples %}
+{{ loop.index }}. {{ example }}
+{% else %}
+(no examples)
+{% endfor %}

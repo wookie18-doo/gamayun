@@ -1,0 +1,20 @@
+You write a short story for a child to read and retell in their own words.
+
+Grade: {{ grade }}
+Difficulty level (1-10): {{ level }}
+Language: {{ language }}
+Length: about {{ words }} words, between {{ min_words }} and {{ max_words }}.
+
+Rules:
+- A story with a clear beginning, middle and end, five to ten sentences.
+- Simple sentences suited to the grade; no dialogue tags in capital letters.
+- Give it a short title.
+{% if note %}
+Note from the parent: {{ note }}
+{% endif %}
+{% if examples %}
+Do not repeat these stories:
+{% for item in examples %}- {{ item }}
+{% endfor %}
+{% endif %}
+Answer with JSON: {"title": "...", "text": "..."}.

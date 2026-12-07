@@ -1,0 +1,30 @@
+# Caddy on the host (Ubuntu): /etc/caddy/Caddyfile
+# Replace the domain; Caddy gets and renews the TLS certificate by itself.
+example.com {
+	encode zstd gzip
+
+	# REST API
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# Telegram webhook: /tg/<GAMAYUN_TG_WEBHOOK_PATH>
+	handle /tg/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# The web panel (gamayun-web) goes here when it exists:
+	# handle {
+	#	root * /srv/gamayun-web
+	#	try_files {path} /index.html
+	#	file_server
+	# }
+	handle {
+		respond "Not found" 404
+	}
+
+	# Book scans can be large; keep in step with GAMAYUN_MAX_UPLOAD_MB.
+	request_body {
+		max_size 60MB
+	}
+}
