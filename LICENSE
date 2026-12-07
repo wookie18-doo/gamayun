@@ -1,0 +1,117 @@
+Gamayun Non-Commercial Share-Alike License, Version 1.0
+
+Copyright (c) 2026 Grigorii Novikov (https://github.com/wookie18-doo).
+All rights reserved except as granted below.
+
+1. Definitions
+
+"Licensor" means Grigorii Novikov, the copyright holder named above, and any
+successor to whom the Licensor transfers these rights in writing.
+
+"Software" means the source code, documentation and other material made
+available under this License.
+
+"Derivative Work" means any work based on or incorporating the Software or a
+part of it, including forks, modifications, translations, ports and larger
+works that include or link to it.
+
+"You" means any individual or legal entity, other than the Licensor, that
+exercises the rights granted by this License.
+
+"Source Code" means the preferred form of a work for making modifications,
+together with the scripts needed to build, install and run it.
+
+"Commercial Use" means any use primarily intended for or directed towards
+commercial advantage or monetary compensation. It includes:
+
+  a. selling, renting, leasing or sublicensing the Software or a Derivative
+     Work;
+  b. offering it as a paid, subscription, advertising-supported or otherwise
+     monetized product or service, including software as a service;
+  c. using it in the operations of a for-profit entity, including internal
+     business use;
+  d. providing paid hosting, installation, support, consulting or development
+     whose value derives substantially from the Software.
+
+2. Grant of Rights
+
+Subject to the conditions of this License, the Licensor grants You a
+worldwide, royalty-free, non-exclusive, non-transferable, non-sublicensable
+license to use, run, copy, modify and distribute the Software and Derivative
+Works for any purpose that is not Commercial Use.
+
+Use by individuals for personal, family, study or hobby purposes, and use by
+charitable, educational, public research and government organizations that
+does not charge for access to the Software, is not Commercial Use.
+
+3. Commercial Use Is Reserved
+
+Commercial Use of the Software or any Derivative Work is not permitted. Only
+the Licensor may use them commercially or authorize others to do so. Any
+commercial permission must be given in writing and signed by the Licensor.
+
+4. Forks and Derivative Works Must Stay Open
+
+If You distribute the Software or a Derivative Work, publish a fork of it, or
+let other people interact with it over a network (for example through a web
+application, an API or a bot), You must:
+
+  a. make the complete corresponding Source Code, including all Your
+     modifications, publicly available at no charge to anyone, and keep it
+     available for as long as You distribute or operate that work;
+  b. license the whole of that work under this License, without adding any
+     terms that restrict the rights it grants or removes the limits it sets;
+  c. include a copy of this License and keep all copyright, license and
+     attribution notices;
+  d. state clearly that You changed the Software, and when, and link to the
+     original project;
+  e. offer users who interact with it over a network a visible link to that
+     Source Code.
+
+Modifications that You keep private and use only yourself do not have to be
+published.
+
+5. Contributions
+
+If You intentionally submit a contribution to the Licensor's project, for
+example as a pull request or patch, You confirm that You have the right to
+submit it, and You grant the Licensor a perpetual, worldwide, irrevocable,
+royalty-free, sublicensable license to use, modify, distribute and relicense
+that contribution for any purpose, including Commercial Use. You keep the
+copyright in Your contribution.
+
+Publishing a fork is not by itself a submission of a contribution.
+
+6. Patents
+
+Each person who contributes to the Software grants You, for uses permitted by
+this License, a royalty-free license to any patent claims they control that
+are necessarily infringed by their contribution. If You bring a patent claim
+alleging that the Software infringes a patent, all rights granted to You
+under this License end.
+
+7. Names and Third-Party Material
+
+This License grants no right to use the name "Gamayun", logos or the
+Licensor's name, except to describe the origin of the Software.
+
+Third-party components used by the Software remain under their own licenses.
+Nothing in this License limits rights You receive under those licenses.
+
+8. Termination
+
+Your rights end automatically if You breach this License. They are restored
+if You cure the breach within 30 days after You first learn of it, provided
+this is Your first breach. Sections 3, 5, 9 and 10 survive termination.
+
+9. No Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+
+10. Limitation of Liability
+
+TO THE EXTENT PERMITTED BY LAW, IN NO EVENT SHALL THE LICENSOR OR ANY
+CONTRIBUTOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM
+THE SOFTWARE OR ITS USE.
